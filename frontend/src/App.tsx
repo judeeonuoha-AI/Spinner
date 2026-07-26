@@ -8,7 +8,7 @@ import { ToastStack } from "./components/ToastStack";
 import { useWallet } from "./hooks/useWallet";
 import { useSpinnerContract } from "./hooks/useSpinnerContract";
 import { useToast } from "./hooks/useToast";
-import { TEACHER, displayInfoFor, studentByAddress } from "./config/classroom";
+import { TEACHER, displayInfoFor } from "./config/classroom";
 import type { Role } from "./App.types";
 
 function App() {
@@ -34,14 +34,15 @@ function App() {
   const role: Role = useMemo(() => {
     if (!account) return "viewer";
     if (account.toLowerCase() === TEACHER.address.toLowerCase()) return "teacher";
-    if (studentByAddress(account)) return "student";
+    if (state.roster.some((a) => a.toLowerCase() === account.toLowerCase())) return "student";
     return "viewer";
-  }, [account]);
+  }, [account, state.roster]);
 
   const displayName = useMemo(() => {
     if (!account) return null;
     if (role === "teacher") return TEACHER.name;
-    return studentByAddress(account)?.name ?? null;
+    if (role === "student") return displayInfoFor(account).name;
+    return null;
   }, [account, role]);
 
   const selfHasRaised = Boolean(
